@@ -1,0 +1,31 @@
+services:
+  emqx:
+    image: emqx/emqx:5.8
+    container_name: emqx
+    restart: unless-stopped
+    environment:
+      - EMQX_DASHBOARD__DEFAULT_PASSWORD=public
+    ports:
+      - "1883:1883"     # MQTT
+      - "8883:8883"     # MQTT over TLS (unused for now)
+      - "18083:18083"   # Dashboard
+    networks: [labnet]
+
+  db:
+    image: postgres:16-alpine
+    container_name: lab-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - ./db/pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    ports:
+      - "5432:5432"
+    networks: [labnet]
+
+networks:
+  labnet:
+    driver: bridge
